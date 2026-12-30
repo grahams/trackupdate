@@ -879,22 +879,23 @@ function editTrack(index) {
 }
 
 async function saveTrack() {
-    const form = document.getElementById('trackForm');
     const trackId = document.getElementById('trackId').value;
+    const existingTrack = trackId ? tracks.find(t => t.id === trackId) : null;
+    // trackId is the row's address ("rowid_<n>"), not its uniqueId; carry the
+    // stored uniqueId and artwork through so an edit doesn't clobber them.
     const trackData = {
-        uniqueId: trackId || null,
+        uniqueId: existingTrack ? existingTrack.uniqueId : null,
         title: document.getElementById('trackTitle').value,
         artist: document.getElementById('trackArtist').value,
         album: document.getElementById('trackAlbum').value,
         length: document.getElementById('trackLength').value,
         startTimeSeconds: parseFloat(document.getElementById('trackStartTime').value),
         ignore: document.getElementById('trackIgnore').checked,
-        artworkUrl: ''
+        artworkUrl: existingTrack ? existingTrack.artworkUrl : ''
     };
 
     try {
         let response;
-        const existingTrack = trackId ? tracks.find(t => t.id === trackId) : null;
         if (existingTrack) {
             // Update existing track
             response = await fetch(`/api/episodes/${currentEpisode}/tracks/${trackId}`, {

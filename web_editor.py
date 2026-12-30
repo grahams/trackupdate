@@ -169,11 +169,10 @@ def get_tracks(episode_number):
         elapsed = (start_time - first_time).total_seconds()
         length_seconds = parse_length(row['length'])
         
-        # Use rowid as ID if uniqueId is not available
-        track_id = row['uniqueId'] if row['uniqueId'] else f"rowid_{row['rowid']}"
-        
         track = {
-            'id': track_id,
+            # Always the rowid: a song played twice in one episode has two
+            # rows with the same uniqueId, and each play must be editable.
+            'id': f"rowid_{row['rowid']}",
             'rowid': row['rowid'],
             'episodeNumber': row['episodeNumber'],
             'uniqueId': row['uniqueId'],
@@ -271,7 +270,7 @@ def update_track(episode_number, track_id):
             UPDATE trackupdate
             SET uniqueId = ?, title = ?, artist = ?, album = ?, 
                 length = ?, startTime = ?, "ignore" = ?, artworkUrl = ?
-            WHERE rowid = ?
+            WHERE episodeNumber = ? AND rowid = ?
         ''', (
             data.get('uniqueId'),
             data.get('title', ''),
@@ -281,6 +280,7 @@ def update_track(episode_number, track_id):
             format_timestamp(start_time),
             1 if data.get('ignore', False) else 0,
             data.get('artworkUrl', ''),
+            episode_number,
             rowid
         ))
     else:
@@ -317,7 +317,8 @@ def delete_track(episode_number, track_id):
     if track_id.startswith('rowid_'):
         # Delete by rowid
         rowid = int(track_id.split('_')[1])
-        cursor.execute('DELETE FROM trackupdate WHERE rowid = ?', (rowid,))
+        cursor.execute('DELETE FROM trackupdate WHERE episodeNumber = ? AND rowid = ?',
+                       (episode_number, rowid))
     else:
         # Delete by uniqueId
         cursor.execute('''
