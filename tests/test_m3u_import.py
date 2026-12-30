@@ -75,3 +75,15 @@ def test_web_editor_m3u_import_marks_ignore_album(tmp_path, monkeypatch):
             ("Station IDs", 1), ("Record", 0)]
     finally:
         conn.close()
+
+
+def test_start_times_stored_space_separated(show, tmp_path):
+    show("")
+    conn = sqlite3.connect(tmp_path / "show.sqlite")
+    try:
+        times = [r[0] for r in conn.execute(
+            "SELECT startTime FROM trackupdate ORDER BY rowid")]
+    finally:
+        conn.close()
+    assert times == ["2026-10-21 20:00:00.000000", "2026-10-21 20:00:30.000000"]
+

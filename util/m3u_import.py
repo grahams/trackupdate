@@ -510,7 +510,8 @@ def import_m3u_to_db(tracks, m3u_path, episode_number, start_datetime, db_path, 
                   track['artist'],
                   track['album'],
                   track['length'],
-                  track_start_time.isoformat(),
+                  # Space-separated, not isoformat()'s 'T': the db's canonical form
+                  track_start_time.strftime('%Y-%m-%d %H:%M:%S.%f'),
                   debool,
                   track['artworkUrl']))
         
